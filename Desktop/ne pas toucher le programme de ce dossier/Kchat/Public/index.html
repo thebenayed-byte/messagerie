@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Chat Local</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: sans-serif;
+      background: #1e1e1e;
+      color: #fff;
+    }
+    #login, #chat {
+      display: none;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      flex-direction: column;
+    }
+    #login {
+      display: flex;
+    }
+    input, button {
+      padding: 10px;
+      margin: 5px;
+      font-size: 16px;
+    }
+    #messages {
+      height: 400px;
+      width: 90%;
+      max-width: 600px;
+      overflow-y: auto;
+      border: 1px solid #555;
+      padding: 10px;
+      margin-bottom: 10px;
+      background: #2b2b2b;
+    }
+    .message {
+      padding: 5px;
+      margin: 5px 0;
+      border-radius: 8px;
+      max-width: 70%;
+      clear: both;
+    }
+    .me {
+      background: #4caf50;
+      align-self: flex-end;
+      float: right;
+    }
+    .other {
+      background: #2196f3;
+      float: left;
+    }
+#userDisplay {
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+
+<div id="login">
+  <h2>Entrez votre pseudo</h2>
+  <input type="text" id="pseudoInput" placeholder="Votre pseudo" />
+  <button id="joinBtn">Entrer</button>
+</div>
+
+<div id="chat">
+  <div id="userDisplay"></div>
+  <div id="userCount">Utilisateurs connectés : 0</div>
+  <div id="messages"></div>
+  <input type="text" id="messageInput" placeholder="Tapez un message..." />
+  <button id="sendBtn">Envoyer</button>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+  const socket = io();
+  const login = document.getElementById("login");
+  const chat = document.getElementById("chat");
+  const pseudoInput = document.getElementById("pseudoInput");
+  const joinBtn = document.getElementById("joinBtn");
+  const messageInput = document.getElementById("messageInput");
+  const sendBtn = document.getElementById("sendBtn");
+  const messages = document.getElementById("messages");
+  const userDisplay = document.getElementById("userDisplay");
+  const userCount = document.getElementById("userCount");
+
+  let pseudo = "";
+
+  joinBtn.onclick = () => {
+    if (pseudoInput.value.trim()) {
+      pseudo = pseudoInput.value.trim();
+      socket.emit("setPseudo", pseudo);
+ userDisplay.textContent = "Connecté en tant que : " + pseudo;
+      login.style.display = "none";
+      chat.style.display = "flex";
+    }
+  };
+
+  sendBtn.onclick = sendMessage;
+
+  messageInput.addEventListener("keydown", e => {
+    if (e.key === "Enter") sendMessage();
+  });
+
+  function sendMessage() {
+    const msg = messageInput.value.trim();
+    if (!msg) return;
+    appendMessage(pseudo + " : " + msg, true);
+    socket.emit("chat", { pseudo, message: msg });
+    messageInput.value = "";
+  }
+
+  function appendMessage(msg, isMe) {
+    const div = document.createElement("div");
+    div.className = "message " + (isMe ? "me" : "other");
+    div.textContent = msg;
+    messages.appendChild(div);
+    messages.scrollTop = messages.scrollHeight;
+  }
+
+  socket.on("chat", data => {
+    appendMessage(data.pseudo + " : " + data.message, false);
+  });
+
+  socket.on("userCount", count => {
+    userCount.textContent = "Utilisateurs connectés : " + count;
+  });
+</script>
+</body>
+</html>

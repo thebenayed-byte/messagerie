@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>BenChat</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background-color: #1e1e1e;
+      color: #fff;
+    }
+
+    #login, #chatInterface {
+      padding: 20px;
+    }
+
+    #login {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-top: 100px;
+    }
+
+    #login input {
+      padding: 10px;
+      margin-bottom: 10px;
+      width: 200px;
+    }
+
+    #chatInterface {
+      display: none;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    #header {
+      background: #333;
+      padding: 10px;
+      font-weight: bold;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    #chat {
+      flex: 1;
+      padding: 10px;
+      overflow-y: auto;
+      background: #222;
+    }
+
+    .message {
+      max-width: 60%;
+      margin: 5px 0;
+      padding: 10px;
+      border-radius: 10px;
+      word-wrap: break-word;
+    }
+
+    .mine {
+      background: #0078ff;
+      align-self: flex-end;
+      text-align: right;
+    }
+
+    .other {
+      background: #444;
+ align-self: flex-start;
+    }
+
+    #form {
+      display: flex;
+      padding: 10px;
+      background: #111;
+    }
+
+    #messageInput {
+      flex: 1;
+      padding: 10px;
+      font-size: 1em;
+    }
+
+    #sendBtn {
+      padding: 10px;
+      background: #0078ff;
+      border: none;
+      color: white;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="login">
+    <h2>Bienvenue sur BenChat</h2>
+    <input type="text" id="pseudoInput" placeholder="Entrez votre pseudo">
+    <button id="joinBtn">Entrer</button>
+  </div>
+
+  <div id="chatInterface">
+    <div id="header">
+      <span id="userDisplay"></span>
+      <span id="userCount"></span>
+    </div>
+
+    <div id="chat"></div>
+
+    <div id="form">
+      <input type="text" id="messageInput" placeholder="Tapez un message...">
+      <button id="sendBtn">Envoyer</button>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    const socket = io();
+
+    const login = document.getElementById('login');
+    const chatInterface = document.getElementById('chatInterface');
+    const pseudoInput = document.getElementById('pseudoInput');
+    const joinBtn = document.getElementById('joinBtn');
+    const userDisplay = document.getElementById('userDisplay');
+ const userCount = document.getElementById('userCount');
+    const chat = document.getElementById('chat');
+    const messageInput = document.getElementById('messageInput');
+    const sendBtn = document.getElementById('sendBtn');
+
+    let pseudo = '';
+
+    joinBtn.onclick = () => {
+      if (pseudoInput.value.trim()) {
+        pseudo = pseudoInput.value.trim();
+        socket.emit('setPseudo', pseudo);
+        login.style.display = 'none';
+        chatInterface.style.display = 'flex';
+        userDisplay.textContent = Connecté en tant que pseudo;
+      ;
+
+    sendBtn.onclick = sendMessage;
+
+    messageInput.addEventListener('keypress', e => 
+      if (e.key === 'Enter') sendMessage();
+    );
+
+    function sendMessage() 
+      const msg = messageInput.value.trim();
+      if (msg) 
+        appendMessage(msg, true);
+        socket.emit('chat',  pseudo, message: msg );
+        messageInput.value = ”;
+      
+
+    socket.on('chat', data => 
+      appendMessage({data.pseudo} : data.message, false);
+    );
+
+    socket.on('userCount', count => 
+      userCount.textContent = {count} connecté(s);
+    });
+
+    function appendMessage(msg, mine) {
+      const div = document.createElement('div');
+      div.className = message ${mine ? 'mine' : 'other'};
+      div.textContent = msg;
+chat.appendChild(div);
+      chat.scrollTop = chat.scrollHeight;
+    }
+  </script>
+</body>
+</html>
